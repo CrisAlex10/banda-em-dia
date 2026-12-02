@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banda em Dia — ISMATuna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- Cabeçalho Mobile -->
+  <header class="mobile-header">
+    <span class="mobile-brand">banda em dia.</span>
+    <span>ISMATUNA</span>
+  </header>
+
+  <div class="app-shell">
+    <!-- Barra Lateral Fixa (Desktop) -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div>
+        <div class="brand-logo">banda<br />em dia.</div>
+        <div class="group-context">
+          <strong>ISMATUNA</strong>
+          <span id="sidebar-member-count">8 membros · Tuna</span>
+        </div>
+
+        <nav>
+          <ul class="nav-menu">
+            <li><button class="nav-link active" data-route="visao-geral">Visão geral</button></li>
+            <li><button class="nav-link" data-route="ensaios">Ensaios</button></li>
+            <li><button class="nav-link" data-route="repertorio">Repertório</button></li>
+            <li><button class="nav-link" data-route="alinhamentos">Alinhamentos</button></li>
+            <li><button class="nav-link" data-route="materiais">Materiais</button></li>
+            <li><button class="nav-link" data-route="membros">Membros</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>
+          <small>Próxima atuação</small>
+          <div><strong>Noite de Outono</strong></div>
+          <div>21 nov · 21:30</div>
+        </div>
+        <div>
+          <div><strong>Inês · Magister</strong></div>
+          <div>Responsável musical</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área Principal de Trabalho -->
+    <main class="main-wrapper">
+      <div class="topbar">
+        <span id="breadcrumb">ISMATUNA / VISÃO GERAL</span>
+        <div class="topbar-actions">
+          <span>IR · Magister</span>
+        </div>
+      </div>
+
+      <!-- Conteúdo dinâmico dos ecrãs -->
+      <section id="app-content" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Navegação Inferior (Mobile) -->
+  <nav class="mobile-nav" aria-label="Navegação móvel">
+    <button class="active" data-route="visao-geral">Início</button>
+    <button data-route="ensaios">Ensaios</button>
+    <button data-route="repertorio">Repertório</button>
+    <button data-route="alinhamentos">Setlist</button>
+  </nav>
+
+  <!-- Scripts da Aplicação -->
+<script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/views/ensaios.js"></script>
+  <script src="js/views/repertorio.js"></script>
+  <script src="js/views/alinhamentos.js"></script>
+  <script src="js/views/materiais.js"></script>
+  <script src="js/views/membros.js"></script>
+  <script src="js/router.js"></script>
+</body>
+</html>

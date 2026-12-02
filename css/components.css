@@ -1,0 +1,218 @@
+/* Tipografia de Página */
+.page-title {
+  font-size: var(--font-title);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: var(--space-1);
+}
+
+.page-subtitle {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+  max-width: 68ch;
+}
+
+.section-title {
+  font-size: var(--font-subtitle);
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: var(--space-2);
+}
+
+/* Cartões */
+.card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--text-secondary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.card-dark {
+  background-color: var(--bg-dark);
+  color: var(--bg-dominant);
+  border: none;
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 12px var(--space-3);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-body);
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: opacity 0.15s ease;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+/* ÚNICO botão com cor de destaque por ecrã */
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--bg-dark);
+}
+
+.btn-secondary {
+  background-color: var(--bg-card);
+  color: var(--bg-dark);
+  border-color: var(--text-secondary);
+}
+
+/* Formulários e Acessibilidade (WCAG 1.4.11 & 1.4.1) */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.form-label {
+  font-weight: 600;
+}
+
+.form-label span {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.form-input {
+  padding: 10px var(--space-2);
+  border: 1.5px solid var(--text-secondary);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--font-body);
+  color: var(--bg-dark);
+  background-color: var(--bg-card);
+  max-width: 620px;
+}
+
+.form-input:focus {
+  outline: none;
+  border: 2.5px solid var(--state-success);
+}
+
+.form-input.input-error {
+  border: 2.5px solid var(--state-error);
+}
+
+/* Mensagens de Estado (Segundo Canal: ícone + texto + borda) */
+.alert {
+  padding: 12px var(--space-2);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+  background-color: var(--bg-card);
+}
+
+.alert-success {
+  color: var(--state-success);
+  border: 2px solid var(--state-success);
+}
+
+.alert-error {
+  color: var(--state-error);
+  border: 2px solid var(--state-error);
+}
+
+/* Listas */
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgba(82, 91, 84, 0.35);
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.list-row:last-child {
+  border-bottom: none;
+}
+
+.text-muted {
+  color: var(--text-secondary);
+}
+
+.text-success {
+  color: var(--state-success);
+  font-weight: 700;
+}
+
+.text-warning {
+  color: var(--state-warning);
+  font-weight: 700;
+}
+/* Palco e Drag & Drop */
+.stage-dropzone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 110px;
+  padding: var(--space-2);
+  border: 2px dashed var(--text-secondary);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-dominant);
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.stage-dropzone.drag-over {
+  border-color: var(--state-success);
+  background-color: rgba(21, 128, 61, 0.08);
+}
+
+.stage-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--text-secondary);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  cursor: grab;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 145px;
+  text-align: center;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.stage-card:active {
+  cursor: grabbing;
+}
+
+.stage-card.dragging {
+  opacity: 0.45;
+  transform: scale(0.96);
+}
+
+.stage-card.drag-target {
+  border: 2.5px solid var(--state-success);
+}
+
+.stage-badge {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+/* Linhas de palco sem limite (sempre numa só fila horizontal) */
+.stage-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: safe center;
+  padding-bottom: 14px;
+}
+
+.stage-card {
+  flex-shrink: 0;
+}
