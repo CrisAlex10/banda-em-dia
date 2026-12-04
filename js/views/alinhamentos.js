@@ -2,6 +2,7 @@ window.Views = window.Views || {};
 
 (function () {
   let mostrarSeletorMusica = false;
+  let mostrarFormAtuacao = false;
   let draggedMemberId = null;
 
   function formatarDuracaoTotal(segundos) {
@@ -63,7 +64,14 @@ window.Views = window.Views || {};
 
   window.Views["alinhamentos"] = function (container) {
     const state = window.Store.getState();
-    const { atuacao, musicas, membros } = state;
+    const { musicas, membros } = state;
+    const atuacoes = state.atuacoes || [];
+    const atuacao = window.Store.getAtuacaoAtiva();
+
+    if (!atuacao) {
+      container.innerHTML = `<div class="card"><p>Sem atuações registadas.</p></div>`;
+      return;
+    }
 
     const confirmadosIds = atuacao.confirmadosIds || membros.map((m) => m.id);
     const formacao = normalizarFormacao(atuacao.formacaoPalco);
@@ -93,7 +101,9 @@ window.Views = window.Views || {};
       .map((m, idx) => {
         const mId = cajonPorMusica[m.id];
         const pessoa = membros.find((p) => p.id === mId);
-        return pessoa ? `<div><strong>${String(idx + 1).padStart(2, "0")}.</strong> ${m.titulo} → <strong>${pessoa.nome}</strong></div>` : null;
+        return pessoa
+          ? `<div><strong>${String(idx + 1).padStart(2, "0")}.</strong> ${m.titulo} → <strong>${pessoa.nome}</strong></div>`
+          : null;
       })
       .filter(Boolean);
 
@@ -109,8 +119,48 @@ window.Views = window.Views || {};
     }
 
     container.innerHTML = `
-      <h1 class="page-title">Alinhamento da atuação</h1>
-      <p class="page-subtitle">${atuacao.nomeEvento} · ${atuacao.dataLabel} · ${atuacao.local}</p>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+        <div>
+          <h1 class="page-title">Alinhamento da atuação</h1>
+          <p class="page-subtitle" style="margin-bottom: 0;">${atuacao.nomeEvento} · ${atuacao.dataLabel} · ${atuacao.local}</p>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <label style="font-weight: 600; font-size: 14px;">
+            Atuação:
+            <select id="select-atuacao-ativa" class="form-input" style="margin-left: 6px; padding: 8px 12px;">
+              ${atuacoes.map((a) => `
+                <option value="${a.id}" ${a.id === atuacao.id ? "selected" : ""}>${a.nomeEvento}</option>
+              `).join("")}
+            </select>
+          </label>
+          <button id="btn-toggle-nova-atuacao" class="btn btn-secondary">
+            ${mostrarFormAtuacao ? "✕ Fechar" : "+ Nova atuação"}
+          </button>
+        </div>
+      </div>
+
+      ${mostrarFormAtuacao ? `
+        <form id="form-nova-atuacao" class="card" novalidate>
+          <h2 class="section-title">Adicionar nova atuação</h2>
+          <div class="grid-2" style="grid-template-columns: 1fr 1fr;">
+            <div class="form-group">
+              <label class="form-label" for="at-nome">Nome do evento <span>* (obrigatório)</span></label>
+              <input id="at-nome" class="form-input" type="text" placeholder="Ex.: Queima das Fitas" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="at-data">Data e hora <span>* (obrigatório)</span></label>
+              <input id="at-data" class="form-input" type="text" placeholder="Ex.: 15 maio 2027 · 22:00" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="at-local">Local <span>* (obrigatório)</span></label>
+            <input id="at-local" class="form-input" type="text" placeholder="Ex.: Portimão Arena" required />
+          </div>
+          <div id="erro-nova-atuacao" class="alert alert-error" style="display: none;"></div>
+          <button type="submit" class="btn btn-secondary">✓ Criar atuação</button>
+        </form>
+      ` : ""}
 
       <!-- SECÇÃO 1: FORMAÇÃO EM PALCO (2 LINHAS SEM LIMITE) + CAJÓN -->
       <section class="card">
@@ -130,19 +180,6 @@ window.Views = window.Views || {};
         <div class="grid-2" style="grid-template-columns: 3fr 1fr; align-items: stretch;">
           <!-- Coluna das 2 Linhas de Palco -->
           <div style="min-width: 0; display: flex; flex-direction: column; gap: 18px;">
-            <!-- 1.ª LINHA (FRENTE) -->
-            <div>
-              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--bg-dark); margin-bottom: 6px; padding: 0 4px;">
-                <span>1.ª LINHA — FRENTE DE PALCO · TUNOS E SARDINHAS (${membrosFrente.length} pessoas)</span>
-                <span>◀ PONTA ESQ · CENTRO · PONTA DIR ▶</span>
-              </div>
-              <div id="zona-frente" class="stage-dropzone stage-row" data-linha="frente" aria-label="1.ª Linha — Frente de Palco">
-                ${membrosFrente.length === 0
-                  ? `<span class="text-muted">Arrasta membros para a 1.ª linha ou clica em "Recomendar por instrumento".</span>`
-                  : membrosFrente.map((m, idx) => renderCardPalco(m, idx, "frente")).join("")
-                }
-              </div>
-            </div>
             <!-- 2.ª LINHA (TRÁS) -->
             <div>
               <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; padding: 0 4px;">
@@ -157,7 +194,19 @@ window.Views = window.Views || {};
               </div>
             </div>
 
-
+            <!-- 1.ª LINHA (FRENTE) -->
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--bg-dark); margin-bottom: 6px; padding: 0 4px;">
+                <span>1.ª LINHA — FRENTE DE PALCO · TUNOS E SARDINHAS (${membrosFrente.length} pessoas)</span>
+                <span>◀ PONTA ESQ · CENTRO · PONTA DIR ▶</span>
+              </div>
+              <div id="zona-frente" class="stage-dropzone stage-row" data-linha="frente" aria-label="1.ª Linha — Frente de Palco">
+                ${membrosFrente.length === 0
+                  ? `<span class="text-muted">Arrasta membros para a 1.ª linha ou clica em "Recomendar por instrumento".</span>`
+                  : membrosFrente.map((m, idx) => renderCardPalco(m, idx, "frente")).join("")
+                }
+              </div>
+            </div>
           </div>
 
           <!-- Posto Fixo à Parte: Cajón -->
@@ -266,6 +315,42 @@ window.Views = window.Views || {};
       };
     }
 
+    // --- EVENTOS DE ATUAÇÕES ---
+    document.getElementById("select-atuacao-ativa").addEventListener("change", (e) => {
+      window.Store.setAtuacaoAtiva(Number(e.target.value));
+      window.Router.navigate("alinhamentos");
+    });
+
+    document.getElementById("btn-toggle-nova-atuacao").addEventListener("click", () => {
+      mostrarFormAtuacao = !mostrarFormAtuacao;
+      window.Router.navigate("alinhamentos");
+    });
+
+    const formAtuacao = document.getElementById("form-nova-atuacao");
+    if (formAtuacao) {
+      formAtuacao.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nomeEl = document.getElementById("at-nome");
+        const dataEl = document.getElementById("at-data");
+        const localEl = document.getElementById("at-local");
+        const erroEl = document.getElementById("erro-nova-atuacao");
+
+        if (!nomeEl.value.trim() || !dataEl.value.trim() || !localEl.value.trim()) {
+          erroEl.textContent = "⚠ ✕ Preenche o nome, a data/hora e o local da atuação.";
+          erroEl.style.display = "block";
+          return;
+        }
+
+        window.Store.adicionarAtuacao({
+          nomeEvento: nomeEl.value,
+          dataLabel: dataEl.value,
+          local: localEl.value
+        });
+        mostrarFormAtuacao = false;
+        window.Router.navigate("alinhamentos");
+      });
+    }
+
     // --- EVENTOS DE DRAG & DROP ---
     container.querySelectorAll(".stage-card").forEach((card) => {
       card.addEventListener("dragstart", (e) => {
@@ -281,7 +366,6 @@ window.Views = window.Views || {};
         });
       });
 
-      // Reordenar ao largar em cima de outro cartão na 1.ª ou 2.ª linha
       if (card.dataset.origin === "frente" || card.dataset.origin === "tras") {
         const linhaDestino = card.dataset.origin;
 
@@ -308,7 +392,6 @@ window.Views = window.Views || {};
       }
     });
 
-    // Drop nas zonas de linha (frente / tras)
     ["frente", "tras"].forEach((linha) => {
       const zona = document.getElementById(`zona-${linha}`);
       zona.addEventListener("dragover", (e) => {
@@ -326,7 +409,6 @@ window.Views = window.Views || {};
       });
     });
 
-    // Drop no banco (retira do palco)
     const zonaBanco = document.getElementById("zona-banco");
     zonaBanco.addEventListener("dragover", (e) => {
       e.preventDefault();
@@ -340,7 +422,7 @@ window.Views = window.Views || {};
       window.Router.navigate("alinhamentos");
     });
 
-    // Botões do Palco
+    // --- BOTÕES DO PALCO ---
     document.getElementById("btn-recomendar-palco").addEventListener("click", () => {
       window.Store.setFormacaoPalco(recomendarFormacao(membrosConfirmados));
       window.Router.navigate("alinhamentos");
@@ -358,7 +440,7 @@ window.Views = window.Views || {};
       });
     });
 
-    // Seletor de Cajón por música
+    // --- SELETOR DE CAJÓN POR MÚSICA ---
     container.querySelectorAll(".select-cajon-musica").forEach((select) => {
       select.addEventListener("change", (e) => {
         const musicaId = Number(select.dataset.musicaId);
@@ -368,7 +450,7 @@ window.Views = window.Views || {};
       });
     });
 
-    // Eventos do Setlist
+    // --- EVENTOS DO SETLIST ---
     document.getElementById("btn-toggle-add-set").addEventListener("click", () => {
       mostrarSeletorMusica = !mostrarSeletorMusica;
       window.Router.navigate("alinhamentos");

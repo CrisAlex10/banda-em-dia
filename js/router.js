@@ -72,8 +72,8 @@ window.Router = (function () {
           <div class="text-muted">ensaios agendados</div>
         </div>
         <div class="card">
-          <div style="font-size: 28px; font-weight: 700;">01</div>
-          <div class="text-muted">atuação a chegar</div>
+        <div style="font-size: 28px; font-weight: 700;">${String((state.atuacoes || []).length).padStart(2, "0")}</div>
+        <div class="text-muted">atuações a chegar</div>
         </div>
       </div>
 

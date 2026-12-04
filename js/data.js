@@ -184,24 +184,50 @@ window.INITIAL_DATA = {
       musicasIds: [1, 3]
     }
   ],
-    atuacao: {
-        nomeEvento: "Noite de Outono",
-        dataLabel: "21 dezembro 2026 · 21:30",
-        local: "Auditório Municipal de Portimão",
-        nomeSet: "SET PRINCIPAL",
-        musicasIds: [1, 2, 4, 3, 5],
-        confirmadosIds: [1, 2, 3, 4, 5, 6, 7, 8],
-        // Formação em palco separada em duas linhas independentes
-        formacaoPalco: {
-        frente: [7, 1, 2, 3, 4, 5, 6], // Tunos e Sardinhas
-        tras: [8]                      // Outros estatutos (ex.: Projeto / Aprendiz)
-        },
-        // Quem toca Cajón em cada música (musicaId: membroId)
-        cajonPorMusica: {
-        1: 4, // Tomás Camilo em "Luz da Cidade"
-        2: 6, // Nicole Correia em "Fica Mais Um Pouco"
-        4: 6
-        }
+  atuacaoAtivaId: 1,
+  atuacoes: [
+    {
+      id: 1,
+      nomeEvento: "Noite de Outono",
+      dataLabel: "21 dezembro 2026 · 21:30",
+      local: "Auditório Municipal de Portimão",
+      nomeSet: "SET PRINCIPAL",
+      musicasIds: [1, 2, 4, 3, 5],
+      confirmadosIds: [1, 2, 3, 4, 5, 6, 7, 8],
+      formacaoPalco: {
+        frente: [7, 1, 2, 3, 4, 5, 6],
+        tras: [8]
+      },
+      cajonPorMusica: { 1: 4, 2: 6, 4: 6 }
+    },
+    {
+      id: 2,
+      nomeEvento: "Serenata de Natal ISMAT",
+      dataLabel: "18 dezembro 2026 · 22:00",
+      local: "Campus ISMAT · Portimão",
+      nomeSet: "SET SERENATA",
+      musicasIds: [2, 3, 5],
+      confirmadosIds: [1, 2, 3, 5, 6, 7],
+      formacaoPalco: {
+        frente: [7, 1, 2, 3, 5, 6],
+        tras: []
+      },
+      cajonPorMusica: { 2: 6 }
+    },
+    {
+      id: 3,
+      nomeEvento: "Festival LusoTunas",
+      dataLabel: "16 janeiro 2027 · 21:00",
+      local: "Portimão Arena",
+      nomeSet: "SET FESTIVAL",
+      musicasIds: [4, 1, 2, 5],
+      confirmadosIds: [1, 2, 3, 4, 5, 6, 7, 8],
+      formacaoPalco: {
+        frente: [7, 1, 2, 3, 4, 5, 6],
+        tras: [8]
+      },
+      cajonPorMusica: { 1: 4, 4: 4 }
     }
+  ]
   
 };

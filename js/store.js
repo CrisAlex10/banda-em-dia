@@ -1,5 +1,5 @@
 window.Store = (function () {
-  const STORAGE_KEY = "banda_em_dia_ismatuna_v4";
+  const STORAGE_KEY = "banda_em_dia_ismatuna_v7";
 
   function loadState() {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -114,18 +114,6 @@ window.Store = (function () {
       save();
     },
 
-    adicionarAoAlinhamento(musicaId) {
-      if (!state.atuacao.musicasIds.includes(musicaId)) {
-        state.atuacao.musicasIds.push(musicaId);
-        save();
-      }
-    },
-
-    removerDoAlinhamento(musicaId) {
-      state.atuacao.musicasIds = state.atuacao.musicasIds.filter((id) => id !== musicaId);
-      save();
-    },
-
     adicionarMarcacao(musicaId, tempo, descricao) {
       const musica = state.musicas.find((m) => m.id === musicaId);
       if (!musica) return;
@@ -133,8 +121,64 @@ window.Store = (function () {
       save();
     },
 
+    // --- GESTÃO DE MÚLTIPLAS ATUAÇÕES ---
+    getAtuacaoAtiva() {
+      if (!state.atuacoes || !state.atuacoes.length) return null;
+      return (
+        state.atuacoes.find((a) => a.id === state.atuacaoAtivaId) ||
+        state.atuacoes[0]
+      );
+    },
+
+    setAtuacaoAtiva(atuacaoId) {
+      state.atuacaoAtivaId = Number(atuacaoId);
+      save();
+    },
+
+    adicionarAtuacao({ nomeEvento, dataLabel, local, nomeSet }) {
+      if (!state.atuacoes) state.atuacoes = [];
+      const novoId = state.atuacoes.length
+        ? Math.max(...state.atuacoes.map((a) => a.id)) + 1
+        : 1;
+
+      const nova = {
+        id: novoId,
+        nomeEvento: nomeEvento.trim(),
+        dataLabel: dataLabel.trim(),
+        local: local.trim(),
+        nomeSet: (nomeSet || "SET PRINCIPAL").trim().toUpperCase(),
+        musicasIds: [],
+        confirmadosIds: state.membros.map((m) => m.id),
+        formacaoPalco: { frente: [], tras: [] },
+        cajonPorMusica: {}
+      };
+
+      state.atuacoes.push(nova);
+      state.atuacaoAtivaId = novoId;
+      save();
+      return nova;
+    },
+
+    adicionarAoAlinhamento(musicaId) {
+      const atuacao = this.getAtuacaoAtiva();
+      if (!atuacao) return;
+      if (!atuacao.musicasIds.includes(musicaId)) {
+        atuacao.musicasIds.push(musicaId);
+        save();
+      }
+    },
+
+    removerDoAlinhamento(musicaId) {
+      const atuacao = this.getAtuacaoAtiva();
+      if (!atuacao) return;
+      atuacao.musicasIds = atuacao.musicasIds.filter((id) => id !== musicaId);
+      save();
+    },
+
     setFormacaoPalco(novaFormacao) {
-      state.atuacao.formacaoPalco = {
+      const atuacao = this.getAtuacaoAtiva();
+      if (!atuacao) return;
+      atuacao.formacaoPalco = {
         frente: novaFormacao.frente || [],
         tras: novaFormacao.tras || []
       };
@@ -142,29 +186,36 @@ window.Store = (function () {
     },
 
     toggleConfirmadoAtuacao(membroId) {
-      if (!state.atuacao.confirmadosIds) {
-        state.atuacao.confirmadosIds = state.membros.map((m) => m.id);
+      const atuacao = this.getAtuacaoAtiva();
+      if (!atuacao) return;
+
+      if (!atuacao.confirmadosIds) {
+        atuacao.confirmadosIds = state.membros.map((m) => m.id);
       }
-      if (!state.atuacao.formacaoPalco) {
-        state.atuacao.formacaoPalco = [];
+      if (!atuacao.formacaoPalco || Array.isArray(atuacao.formacaoPalco)) {
+        atuacao.formacaoPalco = { frente: [], tras: [] };
       }
 
-      if (state.atuacao.confirmadosIds.includes(membroId)) {
-        state.atuacao.confirmadosIds = state.atuacao.confirmadosIds.filter((id) => id !== membroId);
-        state.atuacao.formacaoPalco = state.atuacao.formacaoPalco.filter((id) => id !== membroId);
+      if (atuacao.confirmadosIds.includes(membroId)) {
+        atuacao.confirmadosIds = atuacao.confirmadosIds.filter((id) => id !== membroId);
+        atuacao.formacaoPalco.frente = atuacao.formacaoPalco.frente.filter((id) => id !== membroId);
+        atuacao.formacaoPalco.tras = atuacao.formacaoPalco.tras.filter((id) => id !== membroId);
       } else {
-        state.atuacao.confirmadosIds.push(membroId);
+        atuacao.confirmadosIds.push(membroId);
       }
       save();
     },
+
     setCajonMusica(musicaId, membroId) {
-      if (!state.atuacao.cajonPorMusica) state.atuacao.cajonPorMusica = {};
+      const atuacao = this.getAtuacaoAtiva();
+      if (!atuacao) return;
+      if (!atuacao.cajonPorMusica) atuacao.cajonPorMusica = {};
       if (!membroId) {
-        delete state.atuacao.cajonPorMusica[musicaId];
+        delete atuacao.cajonPorMusica[musicaId];
       } else {
-        state.atuacao.cajonPorMusica[musicaId] = Number(membroId);
+        atuacao.cajonPorMusica[musicaId] = Number(membroId);
       }
       save();
-    },
+    }
   };
 })();
