@@ -180,6 +180,22 @@ window.Views = window.Views || {};
         <div class="grid-2" style="grid-template-columns: 3fr 1fr; align-items: stretch;">
           <!-- Coluna das 2 Linhas de Palco -->
           <div style="min-width: 0; display: flex; flex-direction: column; gap: 18px;">
+
+          <!-- 1.ª LINHA (FRENTE) -->
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--bg-dark); margin-bottom: 6px; padding: 0 4px;">
+                <span>1.ª LINHA — FRENTE DE PALCO · TUNOS E SARDINHAS (${membrosFrente.length} pessoas)</span>
+                <span>◀ PONTA ESQ · CENTRO · PONTA DIR ▶</span>
+              </div>
+              <div id="zona-frente" class="stage-dropzone stage-row" data-linha="frente" aria-label="1.ª Linha — Frente de Palco">
+                ${membrosFrente.length === 0
+                  ? `<span class="text-muted">Arrasta membros para a 1.ª linha ou clica em "Recomendar por instrumento".</span>`
+                  : membrosFrente.map((m, idx) => renderCardPalco(m, idx, "frente")).join("")
+                }
+              </div>
+            </div>
+
+            
             <!-- 2.ª LINHA (TRÁS) -->
             <div>
               <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; padding: 0 4px;">
@@ -194,19 +210,7 @@ window.Views = window.Views || {};
               </div>
             </div>
 
-            <!-- 1.ª LINHA (FRENTE) -->
-            <div>
-              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--bg-dark); margin-bottom: 6px; padding: 0 4px;">
-                <span>1.ª LINHA — FRENTE DE PALCO · TUNOS E SARDINHAS (${membrosFrente.length} pessoas)</span>
-                <span>◀ PONTA ESQ · CENTRO · PONTA DIR ▶</span>
-              </div>
-              <div id="zona-frente" class="stage-dropzone stage-row" data-linha="frente" aria-label="1.ª Linha — Frente de Palco">
-                ${membrosFrente.length === 0
-                  ? `<span class="text-muted">Arrasta membros para a 1.ª linha ou clica em "Recomendar por instrumento".</span>`
-                  : membrosFrente.map((m, idx) => renderCardPalco(m, idx, "frente")).join("")
-                }
-              </div>
-            </div>
+            
           </div>
 
           <!-- Posto Fixo à Parte: Cajón -->
